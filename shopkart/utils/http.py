@@ -1,9 +1,10 @@
-"""HTTP helper with retries."""
+"""HTTP helper with retries and exponential backoff."""
 import time
 import urllib.error
 import urllib.request
 
 RETRIES = 3
+BASE_DELAY = 1
 
 
 def request_with_retry(request, timeout=5):
@@ -13,5 +14,5 @@ def request_with_retry(request, timeout=5):
             return urllib.request.urlopen(request, timeout=timeout)
         except (urllib.error.URLError, TimeoutError) as error:
             last_error = error
-            time.sleep(1)
+            time.sleep(BASE_DELAY * 2 ** attempt)
     raise last_error
