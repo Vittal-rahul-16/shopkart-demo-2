@@ -1,13 +1,17 @@
 """Order creation and lookup."""
+from decimal import ROUND_HALF_UP, Decimal
+
 from shopkart import config
 from shopkart.db import get_connection
 
+CENT = Decimal("0.01")
+
 
 def calculate_total(items, discount_percent=0):
-    subtotal = sum(i["price"] * i["qty"] for i in items)
-    discounted = subtotal - subtotal * discount_percent / 100
-    tax = discounted * config.TAX_RATE
-    return round(discounted + tax, 2)
+    subtotal = sum(Decimal(str(i["price"])) * i["qty"] for i in items)
+    discounted = subtotal - subtotal * Decimal(str(discount_percent)) / 100
+    tax = discounted * Decimal(str(config.TAX_RATE))
+    return float((discounted + tax).quantize(CENT, rounding=ROUND_HALF_UP))
 
 
 def create_order(user_id, items, discount_percent=0):
