@@ -31,3 +31,15 @@ def get_order(order_id):
     row = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+def cancel_order(order_id):
+    order = get_order(order_id)
+    if order is None:
+        raise ValueError("order not found")
+    if order["status"] == "paid":
+        raise ValueError("paid orders need a refund, not a cancellation")
+    conn = get_connection()
+    conn.execute("UPDATE orders SET status = 'cancelled' WHERE id = ?", (order_id,))
+    conn.commit()
+    conn.close()
