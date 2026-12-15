@@ -2,6 +2,8 @@
 import json
 import urllib.request
 
+from shopkart.utils.http import request_with_retry
+
 GATEWAY_URL = "https://payments.example.com/charge"
 
 
@@ -13,5 +15,5 @@ def charge(order_id, amount, card_token):
     request = urllib.request.Request(
         GATEWAY_URL, data=payload, headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(request, timeout=5) as response:
+    with request_with_retry(request) as response:
         return json.loads(response.read())
